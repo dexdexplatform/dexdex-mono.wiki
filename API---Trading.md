@@ -164,7 +164,7 @@ Where:
 | ------------ | -------- | ------------------------------------------------------------ |
 | volume       | string   | trade plan's tokens volume ([see unit](#expressing-volumes)) |
 | volumeEth    | string   | trade plan's ethers volume ([see unit](#expressing-volumes)) |
-| orderQty     | string   | Number of orders required to execute trade plan              |
+| orderQty     | number   | Number of orders required to execute trade plan              |
 | orderIds     | string[] | Selected orders ids                                          |
 | ordersData   | string   | Bytes of data of the orders to trade                         |
 
@@ -245,7 +245,7 @@ https://beta-api.dexdex.io/api/v1/trades/0x2fcb05654ff2a6a688c9c5f41b301943aaccb
 
 ## WebSocket API
 
-Webscoket API using socket.io.
+Webscoket API using [socket.io](https://socket.io/).
 
 Allows to subscribe to and orderbook to listen to changes on it.
 
@@ -275,9 +275,6 @@ After the subscription the server will emit `ob:update` events, which can be:
   * Order Update Event
   * Order Delete Event
 
-They payload for each event is:
-
-
 
 In javascript:
 ```js
@@ -287,7 +284,7 @@ socket.emit('subscribe', { tradeable: tokenAddress, withSnapshot: true }, (snaps
 });
 
 
-socket.lister('ob:update', (eventJson) => {
+socket.listen('ob:update', (eventJson) => {
   ...
 })
 ```
@@ -305,7 +302,7 @@ Where `eventJson` can be:
 ```ts
 { 
   kind: 'Add' | 'Delete' | 'Update', 
-  tradeableAddress: Address; // address of the token
+  tradeableAddress: string; // address of the token
   order: Order 
 }
 ```
@@ -317,16 +314,17 @@ For example:
   "kind":"Delete",
   "tradeableAddress":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
   "order": {  
-  "fee":"7479ff6f232f9",
-  "volume":"57c478885e90b1ae",
-  "volumeEth":"97a98498b5d09c7",
-  "price":"17fb16dbf58c9fe",
-  "id":"a606c5b8a9c08f99bcdee785d3921b1143d74d26e06fce92260d3121db1e4eac",
-  "token":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
-  "isSell":false,
-  "decimals":18,
-  "remaining":1,
-  "ordersData":"0x2cd88b528fa7dfd57f...01d8c722b0ff5237401"
+    "fee":"7479ff6f232f9",
+    "volume":"57c478885e90b1ae",
+    "volumeEth":"97a98498b5d09c7",
+    "price":"17fb16dbf58c9fe",
+    "id":"a606c5b8a9c08f99bcdee785d3921b1143d74d26e06fce92260d3121db1e4eac",
+    "token":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
+    "isSell":false,
+    "decimals":18,
+    "remaining":1,
+    "ordersData":"0x2cd88b528fa7dfd57f...01d8c722b0ff5237401"
+  }
 }
 ```
 
@@ -348,6 +346,4 @@ In javascript:
 socket.emit('unsubscribe', { tradeable: tokenAddress }, () => {
   ...
 });
-
-### Smart Contract
-Please refer to this page.
+```
