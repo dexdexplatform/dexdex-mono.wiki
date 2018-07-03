@@ -1,4 +1,4 @@
-# Custom installation
+# Custom install
 
 For a custom installation, you will need to execute the following steps:
 
