@@ -1,5 +1,51 @@
 # Trading API Specification v1
-There are two ways to obtain the exchange orders of a specific token. One is to make a HTTP request and the other is to connect via websocket. 
+There are two ways to obtain the exchange orders of a specific token. 
+  * HTTP API
+  * Websocket API
+
+### Expressing volumes
+
+Whenever in the API document you read `volume` (a tokens amount) & `volumeEth` (an ethers amount)
+take in consideration that:
+
+ * `volumeEth` is expressed in `wei`. So `1 ether = 1000000000000000000`
+ * `volume` is expressed as an integer where the N less significant digits correspond to the 
+    decimals of the amount. N being the ERC20 token decimal places. (e.g. If token 
+    decimals are 6, then an amount of 10.5 tokens is expressed as 10500000)
+
+### Order Format
+
+An `Order` is an object with the following attributes:
+
+| Field      | Type    | Description                                                                  |
+| ---------- | ------- | ---------------------------------------------------------------------------- |
+| volume     | string  | Original Order's volume of tokens to trade ([see unit](#expressing-volumes)) |
+| volumeEth  | string  | Original Order's volume of ethers to trade ([see unit](#expressing-volumes)) |
+| fee        | string  | Exchange fee of the order                                                    |
+| price      | number  | Sell or Buy price. Expressed in eth/token                                    |
+| id         | string  | Unique identifier of the exchange order                                      |
+| token      | string  | Ethereum address of ERC20 token                                              |
+| isSell     | boolean | `true` when the order is a sell, `false` when is a buy                       |
+| decimals   | number  | Number of decimals of ERC20 token                                            |
+| remaining  | number  | Remaining % of volume of the original order. Range [0,1]                     |
+| ordersData | string  | Order data bytes (used to trade w/ dexdex)                                   |
+
+For example:
+
+```js
+{  
+  "fee":"2a405279fd800",
+  "volume":"1043561a8829300000",
+  "volumeEth":"3703c0b98214000",
+  "price":"2ef222c06f000",
+  "id":"e6eca77dfe458539f436466473bb68ff095de3c5ec22f7ff0679efc7a288eb80",
+  "token":"0x05c7065d644096a4e4c3fe24af86e36de021074b",
+  "isSell":true,
+  "decimals":18,
+  "remaining":1,
+  "ordersData":"0x1acbbd9a53ead2cb8e84ee...000000000000000000000000001"
+}
+```
 
 ## HTTP API
 
@@ -17,12 +63,12 @@ GET /tokens/
 **Response**: A JSON array of token objects with this format:
 
 | Field        | Type       | Description                       |
-| -------------| ---------- | --------------------------------- |
+| ------------ | ---------- | --------------------------------- |
 | address      | string     | Ethereum address of ERC20 token   |
 | symbol       | string     | Symbol  of ERC20 token            |
 | name         | string     | Name of ERC20 token               |
 | website      | string     | Website of ERC20 token            |
-| decimals     | integer    | Number of decimals of ERC20 token |
+| decimals     | number     | Number of decimals of ERC20 token |
 
 
 **Example**: https://api.dexdex.io/api/v1/tokens
@@ -47,20 +93,17 @@ Returns the current list of exchange orders to trade the token.
 GET /orderbooks/[TOKEN ADDRESS]
 ```
 
-**Response**: A JSON object that contains that contains two attributes named `sells` and `buys` and they both contain an array of orders with this format:
+Where:
+ * `TOKEN ADDRESS`: Ethereum address of ERC20 token.
 
-| Field        | Type       | Description                                        |
-| -------------| ---------- | -------------------------------------------------- |
-| volume       | string     | Available volume of tokens to trade                |
-| volumeEth    | string     | Available volume of ethers to trade                |
-| fee          | string     | Exchange fee of the order                          |
-| price        | string     | Sell or buy price                                  |
-| id           | string     | Unique identifier of the exchange order            |
-| token        | string     | Ethereum address of ERC20 token                    |
-| isSell       | boolean    | True when the order is a sell, false when is a buy |
-| decimals     | integer    | Numer of decimals of ERC20 token                   |
-| remaining    | integer    | Remaining % of volume of the original order        |
-| ordersData   | string     | Bytes of data of the order                         |
+**Response**: A JSON object that contains that matches:
+
+```ts
+{
+  sells: Order[];  // sorted in ascending price (best price first)
+  buys: Order[];   // sorted in descending price (best price first)
+}
+```
 
 **Example**: https://api.dexdex.io/api/v1/orderbooks/0x05c7065d644096a4e4c3fe24af86e36de021074b
 
@@ -100,28 +143,37 @@ GET /orderbooks/[TOKEN ADDRESS]
 ```
 
 ### Get the trade plan
-Returns the needed orders to buy or sell a specific amount of token.
+
+Returns the trade plan for a given: (Token, Operation, Amount).
+
+The trade plan consist on the best possible orders you can fill in order to do the required trade.
 
 ```HTTP
 GET /tradeplans/[TOKEN ADDRESS]/[OPERATION]?volume=[AMOUNT]
 ```
 
+Where:
+
+  * `TOKEN ADDRESS`: Ethereum Address for the ERC20 token
+  * `OPERATION`: string either `buys` or `sells`. The operation you want to do
+  * `AMOUNT`: string representing the token's volume for the operation. ([see unit](#expressing-volumes))
+
 **Response**: A JSON object that contains the trade plan with this format:
 
-| Field        | Type            | Description                                       |
-| -------------| --------------- | ------------------------------------------------- |
-| volume       | string          | Volume of tokens to trade                         |
-| volumeEth    | string          | Volume of ethers to trade                         |
-| orderQty     | string          | Number of orders to trade                         |
-| orderIds     | array of string | List of unique identifiers of the orders to trade |
-| ordersData   | string          | Bytes of data of the orders to trade              |
+| Field        | Type     | Description                                                  |
+| ------------ | -------- | ------------------------------------------------------------ |
+| volume       | string   | trade plan's tokens volume ([see unit](#expressing-volumes)) |
+| volumeEth    | string   | trade plan's ethers volume ([see unit](#expressing-volumes)) |
+| orderQty     | string   | Number of orders required to execute trade plan              |
+| orderIds     | string[] | Selected orders ids                                          |
+| ordersData   | string   | Bytes of data of the orders to trade                         |
 
-**Example**: https://api.dexdex.io/api/v1/tradeplans/0x05c7065d644096a4e4c3fe24af86e36de021074b/buys?volume=22
+**Example**: https://api.dexdex.io/api/v1/tradeplans/0x05c7065d644096a4e4c3fe24af86e36de021074b/buys?volume=10500000
 
 ```Javascript
 {   
-  "volume":"22",
-  "volumeEth":"5.7",
+  "volume":"10500000",
+  "volumeEth":"1008015000000000",
   "orderQty":2,
   "orderIds":[
     "7626b04c82497ce6ed5ca6789f850d6b24e654757abdc27ad14d52a5863e1a29",
@@ -138,28 +190,31 @@ Returns the information of a Dexdex trade.
 GET /trades/[TRANSACTION HASH]
 ```
 
+Where:
+ * `TRANSACTION HASH`: Ethereum transaction hash that performed the trade.
+
 **Response**: A JSON object that contains the trade information with this format:
 
-| Field              | Type       | Description                                                   |
-| -------------------| ---------- | ------------------------------------------------------------- |
-| id                 | string     | Unique identifier of the exchange order                       |
-| txhash             | string     | Hash of the Ethereum transaction where the trade was executed |
-| state              | string     | Current state of the trade                                    |
-| isSell             | string     | True when the order is a sell, false when is a buy            |
-| tradeableAddress   | string     | Ethereum address of ERC20 token                               |
-| senderAddress      | string     | Ethereum account of the user who executed the trade           |
-| depositAddress     | boolean    | Ethereum account where the trade result was deposited         |
-| affiliateAddress   | integer    | Ethereum account of the affiliate                             |
-| ordersData         | integer    | Bytes of data of the orders executed                          |
-| gasPrice           | string     | Price of gas paid on the trade transaction                    |
-| gasUsed            | string     | Amount of gas used on the trade transaction                   |
-| volume             | string     | Desired amount of tokens to trade                             |
-| volumeEth          | boolean    | Desired amount of ethers to trade                             |
-| volumeEffective    | integer    | Amount of tokens traded                                       |
-| volumeEthEffective | integer    | Amount of ethers traded                                       |
-| executionDate      | string     | Date and time when the trade transaction was executed         |
-| updatedDate        | string     | Last date and time when the trade was updated                 |
-| createdDate        | string     | Date and time when the trade was created                      |
+| Field              | Type           | Description                                                                                |
+| -------------------| -------------- | ------------------------------------------------------------------------------------------ |
+| id                 | string         | Unique identifier for the trade                                                            |
+| txhash             | string         | Ethereum transaction hash where the trade was executed                                     |
+| state              | string         | Either: `Pending`, `Completed`, `Failed`.  Current state of the trade                      |
+| isSell             | boolean        | `true` if trade was a sell. `false` if is a buy                                            |
+| tradeableAddress   | string         | Ethereum address of ERC20 token                                                            |
+| senderAddress      | string         | Ethereum address of the user who executed the trade                                        |
+| depositAddress     | string         | Ethereum address where the trade result was deposited                                      |
+| affiliateAddress   | string         | Ethereum address of the affiliate                                                          |
+| ordersData         | string         | Bytes of data of the orders executed                                                       |
+| gasPrice           | string         | Price of gas paid on the trade transaction (in wei)                                        |
+| gasUsed            | null or string | *Only if Completed or Failed*. Amount of gas used on the trade transaction                 |
+| volume             | string         | Amount of tokens originally requested ([see unit](#expressing-volumes))                    |
+| volumeEth          | string         | Expected amount of ethers if full `volume` is filled ([see unit](#expressing-volumes))     |
+| volumeEffective    | null or string | *Only if Completed*. Amount of tokens effectively traded ([see unit](#expressing-volumes)) |
+| volumeEthEffective | null or string | *Only if Completed*. Amount of ethers effectively traded ([see unit](#expressing-volumes)) |
+| executionDate      | null or string | *Only if Completed or Failed*. ISO 8601 Date, marks when the trade was executed            |
+| updatedDate        | string         | ISO 8601 Date, marks when the trade was updated                                            |
+| createdDate        | string         | ISO 8601 Date, marks when the trade was created                                            |
 
 Eg.
 https://beta-api.dexdex.io/api/v1/trades/0x2fcb05654ff2a6a688c9c5f41b301943aaccb6e113e4f9be505d743fd1f9825e
@@ -190,11 +245,17 @@ https://beta-api.dexdex.io/api/v1/trades/0x2fcb05654ff2a6a688c9c5f41b301943aaccb
 
 ## WebSocket API
 
+Webscoket API using socket.io.
+
+Allows to subscribe to and orderbook to listen to changes on it.
+
 ### Path
 * wss://api.dexdex.io/socket/  (Mainnet)
 * wss://beta-api.dexdex.io/socket/  (Kovan)
 
 ### Subscribe
+
+Subscribe to a token's orderbook.
 
 ```Javascript
 [ "subscribe",
@@ -205,36 +266,73 @@ https://beta-api.dexdex.io/api/v1/trades/0x2fcb05654ff2a6a688c9c5f41b301943aaccb
 ]
 ```
 
-### Snapshot
+Where:
+ * `tradeable`: Ethereum addess for ERC20 token 
+ * `withSnapshot`: `true|false`. Send `true` to request a initial message with a snapshot of the current orderbook.
 
-A JSON object that contains that contains two attributes named `sells` and `buys` and they both contain an array of orders with this format:
+After the subscription the server will emit `ob:update` events, which can be:
+  * Order Add Event
+  * Order Update Event
+  * Order Delete Event
 
-### Update
-Add/Update/Delete
+They payload for each event is:
 
-```Javascript
-[
-  "ob::update",
-  {
-    "kind":"Delete",
-    "tradeableAddress":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
-    "order": {  
-    "fee":"7479ff6f232f9",
-    "volume":"57c478885e90b1ae",
-    "volumeEth":"97a98498b5d09c7",
-    "price":"17fb16dbf58c9fe",
-    "id":"a606c5b8a9c08f99bcdee785d3921b1143d74d26e06fce92260d3121db1e4eac",
-    "token":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
-    "isSell":false,
-    "decimals":18,
-    "remaining":1,
-    "ordersData":"0x2cd88b528fa7dfd57f...01d8c722b0ff5237401"
-    }
-  }
-]
+
+
+In javascript:
+```js
+socket.emit('subscribe', { tradeable: tokenAddress, withSnapshot: true }, (snapshotJson: any) => {
+  // snapshotJson is the full orderbook if withSnapshot: true
+  ...
+});
+
+
+socket.lister('ob:update', (eventJson) => {
+  ...
+})
+```
+
+The `snapshotJson` is an object with: 
+```ts
+{
+  sells: Order[];
+  buys: Order[];
+}
+```
+
+Where `eventJson` can be:
+
+```ts
+{ 
+  kind: 'Add' | 'Delete' | 'Update', 
+  tradeableAddress: Address; // address of the token
+  order: Order 
+}
+```
+
+For example:
+
+```js
+{
+  "kind":"Delete",
+  "tradeableAddress":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
+  "order": {  
+  "fee":"7479ff6f232f9",
+  "volume":"57c478885e90b1ae",
+  "volumeEth":"97a98498b5d09c7",
+  "price":"17fb16dbf58c9fe",
+  "id":"a606c5b8a9c08f99bcdee785d3921b1143d74d26e06fce92260d3121db1e4eac",
+  "token":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
+  "isSell":false,
+  "decimals":18,
+  "remaining":1,
+  "ordersData":"0x2cd88b528fa7dfd57f...01d8c722b0ff5237401"
+}
 ```
 
 ### Unsubscribe
+
+Unsubscribe to a token's orderbook
 
 ```Javascript
 [
@@ -245,9 +343,11 @@ Add/Update/Delete
 ]
 ```
 
+In javascript:
+```js
+socket.emit('unsubscribe', { tradeable: tokenAddress }, () => {
+  ...
+});
+
 ### Smart Contract
 Please refer to this page.
-
-### HTTP
-Under development. Coming soon.
-
