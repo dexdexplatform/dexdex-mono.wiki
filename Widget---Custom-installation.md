@@ -1,1 +1,0 @@
-For a custom installation of the widget, please refer to this code: https://github.com/dexdexplatform/dexdex-mono
