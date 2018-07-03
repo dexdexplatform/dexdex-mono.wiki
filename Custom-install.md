@@ -1,4 +1,4 @@
-For a custom installation, you will need to execute the following steps:
+For a custom install, you will need to execute the following steps:
 
 1) Get the list of tokens available
 2) Get the exchange orders for a specific token
