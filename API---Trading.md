@@ -217,28 +217,28 @@ Where:
 | createdDate        | string         | ISO 8601 Date, marks when the trade was created                                            |
 
 Eg.
-https://beta-api.dexdex.io/api/v1/trades/0x2fcb05654ff2a6a688c9c5f41b301943aaccb6e113e4f9be505d743fd1f9825e
+https://api.dexdex.io/api/v1/trades/0xa6baac337547d76267a90bdbb8d935929dd9c290ba071240237b165bbb71ebbb
 
 ```Javascript
 {
-  "id":"0fd904b0-82de-4e3b-a9b1-9b5179bbcfe7",
-  "txhash":"0x2fcb05654ff2a6a688c9c5f41b301943aaccb6e113e4f9be505d743fd1f9825e",
+  "id":"26c69ce0-5225-4d3b-ac9c-4f99cf104d1a",
+  "txhash":"0xa6baac337547d76267a90bdbb8d935929dd9c290ba071240237b165bbb71ebbb",
   "state":"Completed",
   "isSell":false,
-  "tradeableAddress":"0x0e6009c506aa9660e8b675d5f3c4096d1b233c63",
-  "senderAddress":"0x3c3eb590f4c823bfc72db7f51a4842bac349f687",
-  "depositAddress":"0x3c3eb590f4c823bfc72db7f51a4842bac349f687",
+  "tokenAddress":"0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359",
+  "senderAddress":"0xb94bbbcaca4eecbe427eca615789e5e19babacf7",
+  "depositAddress":"0xb94bbbcaca4eecbe427eca615789e5e19babacf7",
   "affiliateAddress":"0x0000000000000000000000000000000000000000",
-  "ordersData":"0x0615e309d0f120f6c...00000000001",
-  "gasPrice":"20000000000",
-  "volume":"10000000000000000",
-  "volumeEth":"1015050000000000",
-  "volumeEffective":"10000000000000000",
-  "volumeEthEffective":"1008015000000000",
-  "gasUsed":"247431",
-  "executionDate":"2018-06-29T13:44:36.000Z",
-  "updatedDate":"2018-06-29T13:44:36.808Z",
-  "createdDate":"2018-06-29T13:44:35.023Z"
+  "ordersData":"0x1a621c5f7b6b77...00000000000000001",
+  "gasPrice":"11000000000",
+  "volume":"400728000000000000",
+  "volumeEth":"1005002309280962",
+  "volumeEffective":"400728000000000000",
+  "volumeEthEffective":"1005002309280960",
+  "gasUsed":"248218",
+  "executionDate":"2018-07-10T18:00:11.000Z",
+  "updatedDate":"2018-07-10T18:00:21.424Z",
+  "createdDate":"2018-07-10T17:59:51.568Z"
 }
 ```
 
