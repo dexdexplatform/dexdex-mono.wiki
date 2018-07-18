@@ -17,32 +17,28 @@ take in consideration that:
 
 An `Order` is an object with the following attributes:
 
-| Field      | Type    | Description                                                                  |
-| ---------- | ------- | ---------------------------------------------------------------------------- |
-| volume     | string  | Original Order's volume of tokens to trade ([see unit](#expressing-volumes)) |
-| volumeEth  | string  | Original Order's volume of ethers to trade ([see unit](#expressing-volumes)) |
-| fee        | string  | Exchange fee of the order                                                    |
-| price      | number  | Sell or Buy price. Expressed in eth/token                                    |
-| id         | string  | Unique identifier of the exchange order                                      |
-| token      | string  | Ethereum address of ERC20 token                                              |
-| isSell     | boolean | `true` when the order is a sell, `false` when is a buy                       |
-| decimals   | number  | Number of decimals of ERC20 token                                            |
-| remaining  | number  | Remaining % of volume of the original order. Range [0,1]                     |
-| ordersData | string  | Order data bytes (used to trade w/ dexdex)                                   |
+| Field              | Type    | Description                                                           |
+| ------------------ | ------- | --------------------------------------------------------------------- |
+| remainingVolume    | string  | Remaining volume of tokens to trade ([see unit](#expressing-volumes)) |
+| remainingVolumeEth | string  | Remaining volume of ethers to trade ([see unit](#expressing-volumes)) |
+| price              | number  | Sell or Buy price. Expressed in eth/token                             |
+| id                 | string  | Unique identifier of the exchange order                               |
+| token              | string  | Ethereum address of ERC20 token                                       |
+| isSell             | boolean | `true` when the order is a sell, `false` when is a buy                |
+| decimals           | number  | Number of decimals of ERC20 token                                     |
+| ordersData         | string  | Order data bytes (used to trade w/ dexdex)                            |
 
 For example:
 
 ```js
 {  
-  "fee":"2a405279fd800",
-  "volume":"1043561a8829300000",
-  "volumeEth":"3703c0b98214000",
+  "remainingVolume":"1043561a8829300000",
+  "remainingVolumeEth":"3703c0b98214000",
   "price":"2ef222c06f000",
   "id":"e6eca77dfe458539f436466473bb68ff095de3c5ec22f7ff0679efc7a288eb80",
   "token":"0x05c7065d644096a4e4c3fe24af86e36de021074b",
   "isSell":true,
   "decimals":18,
-  "remaining":1,
   "ordersData":"0x1acbbd9a53ead2cb8e84ee...000000000000000000000000001"
 }
 ```
@@ -111,30 +107,26 @@ Where:
 {
   "sells": [
     {  
-      "fee":"2a405279fd800",
-      "volume":"1043561a8829300000",
-      "volumeEth":"3703c0b98214000",
+      "remainingVolume":"1043561a8829300000",
+      "remainingVolumeEth":"3703c0b98214000",
       "price":"2ef222c06f000",
       "id":"e6eca77dfe458539f436466473bb68ff095de3c5ec22f7ff0679efc7a288eb80",
       "token":"0x05c7065d644096a4e4c3fe24af86e36de021074b",
       "isSell":true,
       "decimals":18,
-      "remaining":1,
       "ordersData":"0x1acbbd9a53ead2cb8e84ee...000000000000000000000000001"
     },
     ...
   ],
   "buys": [
     {
-      "fee":"218ad7386200",
-      "volume":"4f68ca6d8cd91c6000000",
-      "volumeEth":"2bacc83c14f000",
+      "remainingVolume":"4f68ca6d8cd91c6000000",
+      "remainingVolumeEth":"2bacc83c14f000",
       "price":"7a1fbba0",
       "id":"7626b04c82497ce6ed5ca6789f850d6b24e654757abdc27ad14d52a5863e1a29",
       "token":"0x05c7065d644096a4e4c3fe24af86e36de021074b",
       "isSell":false,
       "decimals":18,
-      "remaining":1,  
       "ordersData":"0x1aa7fd45e8cc6ceb3285b...3fe24af86e36de021074b01"
     },
     ...
@@ -314,15 +306,13 @@ For example:
   "kind":"Delete",
   "tradeableAddress":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
   "order": {  
-    "fee":"7479ff6f232f9",
-    "volume":"57c478885e90b1ae",
-    "volumeEth":"97a98498b5d09c7",
+    "remainingVolume":"57c478885e90b1ae",
+    "remainingVolumeEth":"97a98498b5d09c7",
     "price":"17fb16dbf58c9fe",
     "id":"a606c5b8a9c08f99bcdee785d3921b1143d74d26e06fce92260d3121db1e4eac",
     "token":"0x8f3470a7388c05ee4e7af3d01d8c722b0ff52374",
     "isSell":false,
     "decimals":18,
-    "remaining":1,
     "ordersData":"0x2cd88b528fa7dfd57f...01d8c722b0ff5237401"
   }
 }
