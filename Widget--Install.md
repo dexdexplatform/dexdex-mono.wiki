@@ -23,7 +23,7 @@ The widget will be rendered where the tag is inserted.
 
 It is possible to configure the widget by adding the following attributes to the script element:
 
-* **data-operations**: To configure the widget to only buy, sell or both operations, set the attribute with the value "buy", "sell" or "buy_sell" respectively. By default both operations are enabled. 
+* **data-operations**: To configure the widget to only buy, sell or both operations, set the attribute with the value "buy", "sell" or "both" respectively. By default both operations are enabled. 
 * **data-tokens**: To limit the widget to trade only one token, set the attribute with the token address. To limit it to a set of tokens, set the attribute with the tokens' addresses separated by comma. By default all tokens are enabled.
 * **target**: It is possible to render the widget in a specific element by configuring this attribute with the element id.
 
@@ -55,7 +55,7 @@ Widget that will render in a specific element and allows to buy or sell two toke
 <script 
   src="https://trade-widget.dexdex.io/widget.js"
   data-dexdex-id="[WIDGET ID]"
-  data-operations="buy_sell"
+  data-operations="both"
   data-tokens="0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359,0x7e9e431a0b8c4d532c745b1043c7fa29a48d4fba"
   target="myelement"
 />
